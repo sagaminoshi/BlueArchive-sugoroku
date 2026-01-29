@@ -8,12 +8,12 @@ from urllib.parse import urljoin
 # 設定エリア
 # ==========================================
 BASE_URL = "https://bluearchive.wikiru.jp/"
-SAVE_DIR = "ba_maps_struct"  # 保存先フォルダ名
+SAVE_DIR = "ba_maps"  # 保存先フォルダ名
 
 # 取得したい範囲 (例: 11章〜12章)
-TARGET_CHAPTERS = range(11, 13)
-STAGES_PER_CHAPTER = 5
-
+TARGET_CHAPTERS = range(30, 31)
+STAGES_PER_CHAPTER = 3
+IS_HARD_MODE = True
 SLEEP_TIME = 2.0
 # ==========================================
 
@@ -42,17 +42,19 @@ def download_image(url, save_path):
 
 
 def scrape_maps_by_structure():
-    if not os.path.exists(SAVE_DIR):
-        os.makedirs(SAVE_DIR)
 
-    print(f"Start scraping based on HTML structure...")
+    print("Start scraping based on HTML structure...")
 
     for chapter in TARGET_CHAPTERS:
         for stage in range(1, STAGES_PER_CHAPTER + 1):
 
             # URL構築
             # Wikiの仕様に合わせて変更してください (?12章/12-1 等)
-            page_query = f"?{chapter}章/{chapter}-{stage}"
+            if IS_HARD_MODE is True:
+                page_query = f"?{chapter}章/H{chapter}-{stage}"
+            else:
+                page_query = f"?{chapter}章/{chapter}-{stage}"
+
             target_url = BASE_URL + page_query
 
             # 検索するステージ名の文字列 (例: "12-1")
@@ -63,7 +65,7 @@ def scrape_maps_by_structure():
             try:
                 res = requests.get(target_url)
                 if res.status_code != 200:
-                    print(f"  -> Page not found.")
+                    print("  -> Page not found.")
                     time.sleep(SLEEP_TIME)
                     continue
 
@@ -123,7 +125,11 @@ def scrape_maps_by_structure():
                     ext = os.path.splitext(found_img_url.split("?")[0])[1]
                     if not ext:
                         ext = ".jpg"
-                    save_filename = f"{stage_str}{ext}"
+                    if IS_HARD_MODE:
+                        save_filename = f"H{stage_str}{ext}"
+                    else:
+                        save_filename = f"N{stage_str}{ext}"
+
                     save_path = os.path.join(SAVE_DIR, save_filename)
 
                     print(f"  -> Found structure match. Saving as: {save_filename}")
@@ -160,14 +166,17 @@ def scrape_blue_archive_maps():
             target_url = BASE_URL + page_query
 
             # 探すべき画像のファイル名パターン (例: N11-1.jpg)
-            target_filename = f"N{chapter}-{stage}.jpg"
+            if IF_HARD_STAGE:
+                target_filename = f"N{chapter:02}-{stage:02}.jpg"
+            else:
+                target_filename = f"H{chapter:02}-{stage:02}.jpg"
 
             print(f"Target: {target_url}")
 
             try:
                 res = requests.get(target_url)
                 if res.status_code != 200:
-                    print(f"  -> Page not found.")
+                    print("  -> Page not found.")
                     time.sleep(SLEEP_TIME)
                     continue
 

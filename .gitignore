@@ -1,3 +1,6 @@
+ba_maps_hard/
+ba_maps_normal
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
